@@ -25,3 +25,4 @@ target_link_libraries(meu_jogo
         allegro_acodec
         allegro_dialog
 )
+file(COPY ${CMAKE_SOURCE_DIR}/fundo.png DESTINATION ${CMAKE_BINARY_DIR})
