@@ -31,7 +31,7 @@
 /* ---------------------------- CONSTANTES ---------------------------- */
 #define LARGURA      900
 #define ALTURA       700
-#define ARQUIVO_SAVE "memoria.sav"
+#define ARQUIVO_SAVE "memoria.sav" // arquivo para armazenar dados
 #define MIN_CARTAS   18
 #define MAX_CARTAS   22
 #define PTS_ACERTO   10
@@ -63,12 +63,12 @@ typedef struct {         /* cabecalho gravado no arquivo binario */
 } CabecalhoSave;
 
 typedef struct {
-    Carta **matriz;      /* matriz dinamica linhas x colunas */
+    Carta **matriz;      /* matriz dinamica linhas x colunas, guarda id e estado*/
     int n_cartas, linhas, colunas;
     int pontos, encontrados;
     int sel_i[2], sel_j[2];  /* cartas viradas no turno atual */
-    int n_sel;
-    double t_sel;            /* instante da 2a carta virada */
+    int n_sel; // numero de cartas selecionadas
+    double t_sel;            /* instante que a 2a carta foi virada */
 } Jogo;
 
 typedef struct {
@@ -78,7 +78,7 @@ typedef struct {
 
 /* ---------------------------- GLOBAIS ------------------------------- */
 static ALLEGRO_FONT *fonte_p = NULL, *fonte_m = NULL, *fonte_g = NULL;
-static ALLEGRO_BITMAP *fundo = NULL;   /* imagem de fundo (fundo.png) */
+static ALLEGRO_BITMAP *fundo = NULL;   /* imagem de fundo (fundo.png), NULL porque ainda nao ha nenhuma imagem carregada ainda */
 static Jogo jogo;
 static int jogo_alocado = 0;
 
@@ -126,16 +126,16 @@ static void calcular_grade(int n, int *linhas, int *colunas) {
     *linhas = (n + *colunas - 1) / *colunas;
 }
 
-/* Aloca dinamicamente a matriz de cartas */
+/* Aloca dinamicamente a matriz de cartas do jogo */
 static void alocar_matriz(Jogo *j) {
-    j->matriz = (Carta **)malloc(j->linhas * sizeof(Carta *));
+    j->matriz = (Carta **)malloc(j->linhas * sizeof(Carta *)); // Aloca espaco para ponteiros do tipo Carta cada posição vai apontar para o início de uma linha do tabuleiro
     for (int i = 0; i < j->linhas; i++)
         j->matriz[i] = (Carta *)malloc(j->colunas * sizeof(Carta));
 }
 
 /* Libera a matriz */
 static void liberar_jogo(Jogo *j) {
-    if (!jogo_alocado) return;
+    if (!jogo_alocado) return; // evita tentar liberar memoria se a matriz ainda nao foi alocada
     for (int i = 0; i < j->linhas; i++) free(j->matriz[i]);
     free(j->matriz);
     j->matriz = NULL;
@@ -144,7 +144,7 @@ static void liberar_jogo(Jogo *j) {
 
 /* Cria um novo jogo com n cartas embaralhadas */
 static void novo_jogo(int n) {
-    liberar_jogo(&jogo);
+    liberar_jogo(&jogo); // se existe uma matriz de cartas alocada, libera antes de criar uma nova partida
     jogo.n_cartas = n;
     calcular_grade(n, &jogo.linhas, &jogo.colunas);
     jogo.pontos = 0;
@@ -154,10 +154,10 @@ static void novo_jogo(int n) {
     jogo_alocado = 1;
 
     /* vetor com os pares: 0,0,1,1,2,2,... */
-    int *ids = (int *)malloc(n * sizeof(int));
+    int *ids = (int *)malloc(n * sizeof(int)); // identificadores
     for (int k = 0; k < n; k++) ids[k] = k / 2;
 
-    /* embaralhamento Fisher-Yates */
+    /* embaralhamento */
     for (int k = n - 1; k > 0; k--) {
         int r = rand() % (k + 1);
         int tmp = ids[k]; ids[k] = ids[r]; ids[r] = tmp;
@@ -179,6 +179,7 @@ static void novo_jogo(int n) {
 }
 
 /* ========================= ARQUIVO BINARIO ========================== */
+// verifica se tem save
 static int existe_save(void) {
     FILE *f = fopen(ARQUIVO_SAVE, "rb");
     if (!f) return 0;
