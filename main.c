@@ -1,23 +1,3 @@
-/*
- * JOGO DA MEMORIA - Algoritmos II - UTFPR Dois Vizinhos
- * Linguagem C + Allegro 5 (interface grafica)
- *
- * Compilar (Linux):
- *   gcc memoria.c -o memoria $(pkg-config --cflags --libs allegro-5 \
- *       allegro_font-5 allegro_ttf-5 allegro_primitives-5 allegro_image-5) -lm
- *
- * Requisitos atendidos:
- *  - Matriz de cartas alocada dinamicamente (Carta **)
- *  - Menu inicial: Novo Jogo / Carregar Jogo (so aparece se existir save) / Sair
- *  - Quantidade de cartas par, de 18 a 22
- *  - Cartas posicionadas aleatoriamente, pontuacao inicial 0
- *  - Salvar/carregar em arquivo binario (pontuacao, posicao e estado das cartas)
- *  - Sair e voltar ao menu a qualquer momento
- *  - Tela final: pontuacao, jogar novamente, menu inicial, sair
- *
- * Regras de pontuacao: acerto = +10 pontos, erro = -2 pontos.
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
